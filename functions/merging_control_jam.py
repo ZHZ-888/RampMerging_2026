@@ -9,7 +9,7 @@ from functions import print_control as prc
 from functions import v2x_disturbance as v2x
 
 class MergingControlJam:
-    def __init__(self, traci, instance_dr, merge_regular, loss_rate, comm_rng=None):
+    def __init__(self, traci, instance_dr, merge_regular, loss_rate, comm_rng=None, *, t_buffer=1.5):
         self.traci = traci
         self.data_recorder = instance_dr
         self.merge_regular = merge_regular
@@ -62,7 +62,7 @@ class MergingControlJam:
         self.last_m_leader = None
 
         self.cooldown_dur = 30
-        self.buffer = 1.5 # platoon-to-platoon time buffer, 1.5 s
+        self.buffer = t_buffer  # platoon-to-platoon time buffer in seconds
         self.stop_pos = 120
         self.speed_level3 = 25
         # the time needed for ramp AV leader moving from stop point to the merging section (weaving section)

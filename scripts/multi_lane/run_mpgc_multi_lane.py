@@ -27,7 +27,7 @@ from functions import ramp_platoon_generator as rpg
 
 def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
               lc=True, st=1500, tsg_mode='predict', max_team_size=12,
-              fc_mode='full', ramp_spr=0.7, oversized_shared_count=None):
+              fc_mode='full', ramp_spr=0.7, oversized_shared_count=None, *, t_buffer=1.5):
     set_global_seed(seed, enable=True)  # set global random seed (especially for RL training)
     comm_rng = random.Random(seed + 100)
     # SUMO SETTING
@@ -135,7 +135,8 @@ def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
                                                   loss_rate=loss_rate,
                                                   warmup_time=hpc_utils.DEFAULT_WARMUP_TIME,
                                                   comm_rng=comm_rng, comp_logger=comp_logger,
-                                                  ramp_departure_times_s=ramp_departure_times_s)
+                                                  ramp_departure_times_s=ramp_departure_times_s,
+                                                  t_buffer=t_buffer)
 
         (dic_follower_state, his_dic_platoon_size,
          dic_id_features, tp, speed_log, queue_log, ts_first_jam, ts_first_back_to_regular) = \
@@ -262,6 +263,8 @@ def main(args=None, root=None):
                         default=True, help='Enable background lane-changing control')
     parser.add_argument('--loss_rate', type=float, default=0.0,
                         help='Packet loss rate for MPGC communication')
+    parser.add_argument('--t_buffer', type=float, default=1.5,
+                        help='Platoon-to-platoon time buffer in seconds for Regular and Jam')
     parsed_args = parser.parse_args(args=args)
     hpc_utils.validate_safety_csv_path(parser, parsed_args)
 
@@ -283,6 +286,7 @@ def main(args=None, root=None):
         st=parsed_args.st,
         tsg_mode=parsed_args.tsg_mode, # default 'predict'
         max_team_size=parsed_args.max_team_size, # default 12
+        t_buffer=parsed_args.t_buffer,
     )
     end = time.time()
     runtime = end - start
@@ -383,7 +387,8 @@ if __name__ == '__main__':
         fc_mode = 'full', # dla_only/dla_tsc/dla_tsc_lhr/dla_tsc_lhr_ce/full
         st = st, # 1200
         tsg_mode = 'predict', # off/fix/predict/train/audit
-        max_team_size = max_team_size
+        max_team_size = max_team_size,
+        t_buffer = 1.5,
     )
     end = time.time()
     runtime = end - start

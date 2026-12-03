@@ -27,7 +27,7 @@ fomula1 = '2*v0*t+2*a*t*t1-a*t1**2-2*D'  # self.D
 fomula2 = 'v0*t + 0.5*a*(t-t1)**2 - D'  # constant speed followed by deceleration
 
 class MergingControlRegular:
-    def __init__(self, traci, instance_dr, optimizer=True, comp_logger=None):
+    def __init__(self, traci, instance_dr, optimizer=True, comp_logger=None, *, t_buffer=1.5):
         self.traci = traci
         self.data_recorder = instance_dr
         self.sim_step = self.data_recorder.sim_step
@@ -35,7 +35,7 @@ class MergingControlRegular:
         self.length_mcz = self.data_recorder.length_mcz # length of merging control length
 
         self.amax = 2.6
-        self.t_buffer = 1.5
+        self.t_buffer = t_buffer
         self.max_speed = self.data_recorder.max_speed  # ??? 23
         self.ls_v0 = []
         self.ls_teR = []
