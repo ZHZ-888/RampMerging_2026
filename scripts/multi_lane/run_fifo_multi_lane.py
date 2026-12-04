@@ -16,7 +16,7 @@ from functions import hpc_utils
 from functions import merging_traffic_calibrator as mtc
 
 def fifo_main(av_p, r_fr, m_fr, seed,
-              gui=False, plot=False, display=False, st=1500, ramp_spr=0.7):
+              gui=False, plot=False, display=False, st=1500, ramp_spr=0.7, *, route_file=None):
     """
     Main simulation logic
     """
@@ -63,6 +63,8 @@ def fifo_main(av_p, r_fr, m_fr, seed,
                 "--device.ssm.write-lane-positions", "true",
                 "--no-warnings"]  # , '-S' start auto, and quit auto
     sumo_options = ["--step-length", str(sim_step)]
+    if route_file is not None:
+        sumo_options.extend(["--route-files", str(Path(route_file).resolve())])
 
     # If GUI is enabled, set the GUI view schema
     if gui:
@@ -177,7 +179,8 @@ def main(args=None, root=None):
         seed=parsed_args.seed,
         gui=parsed_args.gui,
         ramp_spr=parsed_args.ramp_spr,
-        st=parsed_args.st
+        st=parsed_args.st,
+        route_file=parsed_args.route_file,
     )
     end = time.time()
     runtime = end - start

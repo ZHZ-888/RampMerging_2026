@@ -27,7 +27,8 @@ from functions import ramp_platoon_generator as rpg
 
 def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
               lc=True, st=1500, tsg_mode='predict', max_team_size=12,
-              fc_mode='full', ramp_spr=0.7, oversized_shared_count=None, *, t_buffer=1.5):
+              fc_mode='full', ramp_spr=0.7, oversized_shared_count=None, *, t_buffer=1.5,
+              route_file=None):
     set_global_seed(seed, enable=True)  # set global random seed (especially for RL training)
     comm_rng = random.Random(seed + 100)
     # SUMO SETTING
@@ -87,6 +88,8 @@ def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
                 "--device.ssm.write-lane-positions", "true",
                 "--no-warnings"]
     sumo_options = ["--step-length", str(sim_step)]
+    if route_file is not None:
+        sumo_options.extend(["--route-files", str(Path(route_file).resolve())])
 
     import libsumo as traci
     traci.start(sumo_cmd + sumo_options)
@@ -287,6 +290,7 @@ def main(args=None, root=None):
         tsg_mode=parsed_args.tsg_mode, # default 'predict'
         max_team_size=parsed_args.max_team_size, # default 12
         t_buffer=parsed_args.t_buffer,
+        route_file=parsed_args.route_file,
     )
     end = time.time()
     runtime = end - start

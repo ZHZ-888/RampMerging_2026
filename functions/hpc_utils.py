@@ -28,6 +28,8 @@ def standard_arg_parser(include_legacy_ramp=True):
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--gui", action="store_true")
     parser.add_argument("--out_csv", type=str, default=None)
+    parser.add_argument("--route-file", default=None,
+                        help="Override the SUMO route file for FIFO, RM, or MPGC")
     parser.add_argument("--safety_out_csv", type=str, nargs="?", default=None,
                         const="data/local/upstream_safety.csv",
                         help="Append PFZ/MCZ safety counts to a separate CSV")
