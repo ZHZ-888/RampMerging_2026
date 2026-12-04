@@ -277,17 +277,25 @@ def main(args=None, root=None):
 if __name__ == '__main__':
     print(">>> Running Local RM Test (Direct Function Call)...")
     prc.PRINT_ENABLED = False
+
+    root = Path(__file__).resolve().parents[2]
+    route_file = root / "road_network/multi_lane_motorway/real/rou_merge_rm_idm.rou.xml"
+    output_dir = root / "data" / f"rm_idm_r1000_seed0_{datetime.now():%Y%m%d_%H%M%S}"
+    output_dir.mkdir(parents=True)
+    os.environ["TRAJ_DIR"] = str(output_dir)
+
     start = time.time()
     st = 1500
     speed_log, tp, output_file_path = rm_main(
         av_p = 0.1,
         r_fr = 800,
         m_fr = 1500,
-        seed = 2,
+        seed = 0,
         gui = False,
         plot = False,
         display = False,
-        st = st
+        st = st,
+        route_file = route_file
     )
     end = time.time()
     runtime = end - start
