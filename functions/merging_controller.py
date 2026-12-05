@@ -16,7 +16,8 @@ from functions import merging_control_jam as mcj
 class MergingController:
     def __init__(self, data_recorder, traci, platoon_formation=False,
                  loss_rate=0, mpc_interval=60, delta_t=15, warmup_time=0,
-                 comm_rng=None, comp_logger=None, ramp_departure_times_s=None, *, t_buffer=1.5):
+                 comm_rng=None, comp_logger=None, ramp_departure_times_s=None, *,
+                 t_buffer=1.5, mode_trigger_window=5.0):
         self.traci = traci
         self.data_recorder = data_recorder
         self.merge_regular = mcr.MergingControlRegular(traci, self.data_recorder,
@@ -25,7 +26,7 @@ class MergingController:
             self.data_recorder, self.merge_regular, loss_rate, comm_rng)
         self.merge_jam = mcj.MergingControlJam(traci, self.data_recorder, self.merge_regular, loss_rate,
                                                comm_rng=comm_rng, t_buffer=t_buffer)
-        self.mode_switch = mcj.ShiftMode(traci, self.data_recorder)
+        self.mode_switch = mcj.ShiftMode(traci, self.data_recorder, mode_trigger_window=mode_trigger_window)
         self.mpc_interval = mpc_interval
         self.delta_t = delta_t
         self.warmup_time = warmup_time

@@ -28,7 +28,7 @@ from functions import ramp_platoon_generator as rpg
 def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
               lc=True, st=1500, tsg_mode='predict', max_team_size=12,
               fc_mode='full', ramp_spr=0.7, oversized_shared_count=None, *, t_buffer=1.5,
-              route_file=None):
+              route_file=None, mode_trigger_window=5.0):
     set_global_seed(seed, enable=True)  # set global random seed (especially for RL training)
     comm_rng = random.Random(seed + 100)
     # SUMO SETTING
@@ -139,7 +139,8 @@ def mpgc_main(av_p, r_fr, m_fr, seed, loss_rate=0, gui=False,
                                                   warmup_time=hpc_utils.DEFAULT_WARMUP_TIME,
                                                   comm_rng=comm_rng, comp_logger=comp_logger,
                                                   ramp_departure_times_s=ramp_departure_times_s,
-                                                  t_buffer=t_buffer)
+                                                  t_buffer=t_buffer,
+                                                  mode_trigger_window=mode_trigger_window)
 
         (dic_follower_state, his_dic_platoon_size,
          dic_id_features, tp, speed_log, queue_log, ts_first_jam, ts_first_back_to_regular) = \
@@ -268,10 +269,15 @@ def main(args=None, root=None):
                         help='Packet loss rate for MPGC communication')
     parser.add_argument('--t_buffer', type=float, default=1.5,
                         help='Platoon-to-platoon time buffer in seconds for Regular and Jam')
+    parser.add_argument('--mode_trigger_window', type=float, default=None,
+                        help='AV-probe event matching window in seconds (default: 5.0)')
     parsed_args = parser.parse_args(args=args)
     hpc_utils.validate_safety_csv_path(parser, parsed_args)
 
     # 2. Run simulation
+    mode_trigger_window = parsed_args.mode_trigger_window
+    if mode_trigger_window is None:
+        mode_trigger_window = 5.0
     start = time.time()
     (dic_follower_state, his_dic_platoon_size, dic_id_features,
      tp, speed_log, queue_log, output_file_path,
@@ -291,6 +297,7 @@ def main(args=None, root=None):
         max_team_size=parsed_args.max_team_size, # default 12
         t_buffer=parsed_args.t_buffer,
         route_file=parsed_args.route_file,
+        mode_trigger_window=mode_trigger_window,
     )
     end = time.time()
     runtime = end - start
@@ -349,7 +356,8 @@ def main(args=None, root=None):
             "mrm_insertion_count": mrm_insertion_count,
             "ts_first_jam": ts_first_jam,
             "ts_first_back_to_regular": ts_first_back_to_regular,
-            "runtime": runtime
+            "runtime": runtime,
+            "mode_trigger_window": parsed_args.mode_trigger_window,
         }
         hpc_utils.write_one_row_csv(parsed_args.out_csv, row)
 

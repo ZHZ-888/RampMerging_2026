@@ -1104,7 +1104,7 @@ class MergingControlJam:
         return queue_log
 
 class ShiftMode:
-    def __init__(self, traci, instance_dr):
+    def __init__(self, traci, instance_dr, *, mode_trigger_window=5.0):
         self.regular_mode = True
         self.jam_mode = False
         self.traci = traci
@@ -1115,7 +1115,7 @@ class ShiftMode:
 
         self.ws1_slow_ts = None
         self.r_leader_past_half_acc_ts = None
-        self.mode_trigger_window = 5.0
+        self.mode_trigger_window = mode_trigger_window
 
     def determine_mode4(self, ls_m_veh_up_asc, ls_r_veh_up, ls_r_leader_up):
         '''
