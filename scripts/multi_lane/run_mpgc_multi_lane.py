@@ -226,7 +226,7 @@ def loop(traci, st, data_recorder,
             (tp, queue_log, ts_first_jam,
              ts_first_back_to_regular) = merging_controller.step(st, step)
 
-        # accident_simulation.sudden_accident(traci, step, data_recorder)
+        accident_simulation.sudden_accident(traci, step, data_recorder)
 
         data_recorder.record_tail_arrival(step)
         step += 1
